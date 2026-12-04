@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
     <style>
         :root {
             --bg: #050507;
@@ -27,12 +28,28 @@
         }
 
         html {
-            scroll-behavior: smooth;
+            scroll-behavior: auto;
             background-color: var(--bg);
             color: var(--text);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Тонкая стильная линия прогресса скролла вверху экрана */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            width: 100%;
+            transform-origin: left center;
+            transform: scaleX(0);
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), #f3efe6, #ffffff);
+            box-shadow: 0 0 12px rgba(243, 239, 230, 0.55);
+            z-index: 120;
+            pointer-events: none;
+            will-change: transform;
         }
 
         body {
@@ -200,6 +217,13 @@
             position: relative;
         }
 
+        .hero-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            will-change: transform, opacity, filter;
+        }
+
         .hero-title {
             font-family: 'Montserrat', sans-serif;
             font-weight: 900;
@@ -219,29 +243,85 @@
             line-height: 1.55;
             color: rgba(255, 255, 255, 0.84);
             text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
-            margin-bottom: 34px;
+            margin-bottom: 38px;
         }
 
-        .scroll-circle {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.32);
-            background: rgba(5, 5, 7, 0.28);
-            backdrop-filter: blur(6px);
-            color: #ffffff;
+        /* Стильная Awwwards-кнопка скролла с живой анимацией */
+        .scroll-indicator {
             display: inline-flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
+            gap: 10px;
             text-decoration: none;
-            transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+            color: rgba(255, 255, 255, 0.72);
+            cursor: pointer;
+            transition: color 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .scroll-circle:hover {
-            background: var(--cream);
-            color: var(--cream-text);
-            border-color: var(--cream);
+        .scroll-indicator:hover {
+            color: #ffffff;
             transform: translateY(3px);
+        }
+
+        .scroll-mouse {
+            width: 28px;
+            height: 46px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(255, 255, 255, 0.36);
+            background: rgba(5, 5, 7, 0.32);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            padding-top: 8px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.35s ease;
+        }
+
+        .scroll-indicator:hover .scroll-mouse {
+            border-color: var(--cream);
+            background: rgba(243, 239, 230, 0.12);
+            box-shadow: 0 0 24px rgba(243, 239, 230, 0.22);
+        }
+
+        .scroll-wheel {
+            width: 3px;
+            height: 9px;
+            border-radius: 999px;
+            background: var(--cream);
+            animation: scrollWheel 1.9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+        }
+
+        .scroll-label {
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .scroll-indicator:hover .scroll-label {
+            opacity: 1;
+        }
+
+        @keyframes scrollWheel {
+            0% {
+                transform: translateY(0) scaleY(0.7);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            75% {
+                transform: translateY(16px) scaleY(1.1);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(20px) scaleY(0.5);
+                opacity: 0;
+            }
         }
 
         /* Секции */
@@ -454,41 +534,41 @@
             font-size: 12.5px;
             color: rgba(255, 255, 255, 0.36);
         }
-
-        /* Уведомление */
-        .toast {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translate(-50%, 14px);
-            background: var(--cream);
-            color: var(--cream-text);
-            padding: 11px 22px;
-            border-radius: 999px;
-            font-size: 13.5px;
-            font-weight: 600;
-            z-index: 100;
-            opacity: 0;
-            pointer-events: none;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-            transition: opacity 0.24s ease, transform 0.24s ease;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translate(-50%, 0);
-        }
-
-        /* Плавное появление */
+        /* Плавное появление (стильный Apple/Awwwards выезд с лёгким расфокусом) */
         .reveal {
             opacity: 0;
-            transform: translateY(22px);
-            transition: opacity 0.65s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform: translateY(32px);
+            filter: blur(6px);
+            transition:
+                opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform, filter;
         }
 
         .reveal.visible {
             opacity: 1;
             transform: translateY(0);
+            filter: blur(0);
+        }
+
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(26px);
+            filter: blur(4px);
+            transition:
+                opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                background 0.24s ease,
+                padding-left 0.24s ease,
+                border-color 0.24s ease;
+        }
+
+        .stagger-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
         }
 
         /* Адаптив */
@@ -540,6 +620,9 @@
     </style>
 </head>
 <body>
+    <!-- Прогресс скролла -->
+    <div id="scroll-progress" aria-hidden="true"></div>
+
     <!-- 3D-поле цветов -->
     <div id="scene-container" aria-hidden="true"></div>
     <div id="bg-dim" aria-hidden="true"></div>
@@ -557,17 +640,19 @@
     <main id="top">
         <!-- Герой -->
         <section class="hero">
-            <h1 class="hero-title">Dan Puhov</h1>
-            <p class="hero-subtitle">
-                Сайты, Telegram-боты и Mini Apps.<br />
-                Собираю под задачу — быстро и без лишней воды.
-            </p>
-            <a href="#prices" class="scroll-circle" aria-label="Вниз к ценам">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <polyline points="19 12 12 19 5 12"></polyline>
-                </svg>
-            </a>
+            <div class="hero-inner" id="heroInner">
+                <h1 class="hero-title">Dan Puhov</h1>
+                <p class="hero-subtitle">
+                    Сайты, Telegram-боты и Mini Apps.<br />
+                    Собираю под задачу — быстро и без лишней воды.
+                </p>
+                <a href="#prices" class="scroll-indicator" aria-label="Вниз к ценам">
+                    <span class="scroll-mouse">
+                        <span class="scroll-wheel"></span>
+                    </span>
+                    <span class="scroll-label">scroll</span>
+                </a>
+            </div>
         </section>
 
         <!-- Прайс-лист -->
@@ -578,29 +663,29 @@
                     <p class="section-note">Точная цена зависит от задачи — напиши, что нужно, и я посчитаю.</p>
                 </div>
 
-                <div class="price-list reveal">
-                    <a class="price-row" href="https://t.me/Dan_Puhov?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0" target="_blank" rel="noopener noreferrer">
+                <div class="price-list">
+                    <a class="price-row stagger-item" href="https://t.me/Dan_Puhov?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0" target="_blank" rel="noopener noreferrer">
                         <div class="price-name">создание сайта</div>
                         <div class="price-desc">Лендинг, сайт-визитка или полноценный веб-проект с адаптацией под телефон и анимациями.</div>
                         <div class="price-cost">по запросу</div>
                         <div class="price-action">заказать →</div>
                     </a>
 
-                    <a class="price-row" href="https://t.me/Dan_Puhov?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20Telegram-%D0%B1%D0%BE%D1%82%D0%B0" target="_blank" rel="noopener noreferrer">
+                    <a class="price-row stagger-item" href="https://t.me/Dan_Puhov?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20Telegram-%D0%B1%D0%BE%D1%82%D0%B0" target="_blank" rel="noopener noreferrer">
                         <div class="price-name">Telegram-бот</div>
                         <div class="price-desc">Бот под любые задачи: приём заявок, оплата, рассылки, автоматизация или интеграция с сервисами.</div>
                         <div class="price-cost">по запросу</div>
                         <div class="price-action">заказать →</div>
                     </a>
 
-                    <a class="price-row" href="https://t.me/Dan_Puhov?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20Telegram%20Mini%20App" target="_blank" rel="noopener noreferrer">
+                    <a class="price-row stagger-item" href="https://t.me/Dan_Puhov?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20Telegram%20Mini%20App" target="_blank" rel="noopener noreferrer">
                         <div class="price-name">Telegram Mini App</div>
                         <div class="price-desc">Полноценное веб-приложение внутри Telegram: магазин, сервис, личный кабинет или игра.</div>
                         <div class="price-cost">по запросу</div>
                         <div class="price-action">заказать →</div>
                     </a>
 
-                    <a class="price-row" href="https://t.me/Dan_Puhov?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%A3%20%D0%BC%D0%B5%D0%BD%D1%8F%20%D0%B5%D1%81%D1%82%D1%8C%20%D1%81%D0%B2%D0%BE%D1%8F%20%D0%B8%D0%B4%D0%B5%D1%8F" target="_blank" rel="noopener noreferrer">
+                    <a class="price-row stagger-item" href="https://t.me/Dan_Puhov?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%A3%20%D0%BC%D0%B5%D0%BD%D1%8F%20%D0%B5%D1%81%D1%82%D1%8C%20%D1%81%D0%B2%D0%BE%D1%8F%20%D0%B8%D0%B4%D0%B5%D1%8F" target="_blank" rel="noopener noreferrer">
                         <div class="price-name">своя идея</div>
                         <div class="price-desc">Связка бот + Mini App или нестандартный проект? Опиши задачу — прикину решение и стоимость.</div>
                         <div class="price-cost">по запросу</div>
@@ -617,8 +702,8 @@
                     <h2 class="section-title">как я работаю</h2>
                 </div>
 
-                <div class="steps-grid reveal">
-                    <div class="step-item">
+                <div class="steps-grid">
+                    <div class="step-item stagger-item">
                         <div>
                             <div class="step-num">01</div>
                             <div class="step-title">Заявка</div>
@@ -626,7 +711,7 @@
                         </div>
                     </div>
 
-                    <div class="step-item">
+                    <div class="step-item stagger-item">
                         <div>
                             <div class="step-num">02</div>
                             <div class="step-title">Предоплата</div>
@@ -634,7 +719,7 @@
                         </div>
                     </div>
 
-                    <div class="step-item">
+                    <div class="step-item stagger-item">
                         <div>
                             <div class="step-num">03</div>
                             <div class="step-title">Демо и правки</div>
@@ -642,7 +727,7 @@
                         </div>
                     </div>
 
-                    <div class="step-item">
+                    <div class="step-item stagger-item">
                         <div>
                             <div class="step-num">04</div>
                             <div class="step-title">Запуск</div>
@@ -656,56 +741,6 @@
                     <div class="meta-chip">предоплата 50%</div>
                     <div class="meta-chip">2 правки бесплатно</div>
                     <div class="meta-chip">помощь с запуском</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Как я работаю -->
-        <section id="process" class="content-section">
-            <div class="container">
-                <div class="section-header reveal">
-                    <h2 class="section-title">как я работаю</h2>
-                </div>
-
-                <div class="steps-grid reveal">
-                    <div class="step-item">
-                        <div>
-                            <div class="step-num">01</div>
-                            <div class="step-title">Заявка</div>
-                            <p class="step-desc">Пишешь в Telegram, что нужно: площадка, ник, настроение и примеры, которые нравятся.</p>
-                        </div>
-                    </div>
-
-                    <div class="step-item">
-                        <div>
-                            <div class="step-num">02</div>
-                            <div class="step-title">Предоплата</div>
-                            <p class="step-desc">Обсуждаем детали и цену. Вносишь 50% — и я начинаю.</p>
-                        </div>
-                    </div>
-
-                    <div class="step-item">
-                        <div>
-                            <div class="step-num">03</div>
-                            <div class="step-title">Эскиз и правки</div>
-                            <p class="step-desc">Показываю первый вариант. Две правки бесплатно, дальше — 50 ₽ за каждую.</p>
-                        </div>
-                    </div>
-
-                    <div class="step-item">
-                        <div>
-                            <div class="step-num">04</div>
-                            <div class="step-title">Готовые файлы</div>
-                            <p class="step-desc">Оплачиваешь остаток и получаешь PNG/JPG в двух размерах: обычном и HQ.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="process-meta reveal">
-                    <div class="meta-chip">обычно — за сутки</div>
-                    <div class="meta-chip">предоплата 50%</div>
-                    <div class="meta-chip">2 правки бесплатно</div>
-                    <div class="meta-chip">png/jpg • hq</div>
                 </div>
             </div>
         </section>
@@ -740,22 +775,118 @@
             const container = document.getElementById('scene-container');
             const bgDim = document.getElementById('bg-dim');
             const navbar = document.getElementById('navbar');
+            const progressBar = document.getElementById('scroll-progress');
+            const heroInner = document.getElementById('heroInner');
 
             let scrollRatio = 0;
+            let lenis = null;
 
             function handleScroll() {
                 const y = window.scrollY || window.pageYOffset || 0;
-                scrollRatio = Math.min(1.5, y / Math.max(window.innerHeight, 1));
+                const vh = Math.max(window.innerHeight, 1);
+                scrollRatio = Math.min(1.5, y / vh);
 
                 navbar.classList.toggle('scrolled', y > 40);
-                bgDim.classList.toggle('deep', y > window.innerHeight * 0.55);
+                bgDim.classList.toggle('deep', y > vh * 0.55);
+
+                // Прогресс-бар вверху экрана
+                const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+                if (progressBar) {
+                    const p = Math.min(1, Math.max(0, y / maxScroll));
+                    progressBar.style.transform = `scaleX(${p})`;
+                }
+
+                // Кинематографичный параллакс и затухание главного экрана при прокрутке
+                if (heroInner) {
+                    const heroProgress = Math.min(1, Math.max(0, y / (vh * 0.72)));
+                    const scale = 1 - heroProgress * 0.08;
+                    const shiftY = heroProgress * -42;
+                    const opacity = Math.max(0, 1 - heroProgress * 1.25);
+                    const blur = heroProgress * 7;
+                    heroInner.style.transform = `translate3d(0, ${shiftY}px, 0) scale(${scale})`;
+                    heroInner.style.opacity = String(opacity);
+                    heroInner.style.filter = blur > 0.1 ? `blur(${blur.toFixed(1)}px)` : 'none';
+                }
             }
 
             window.addEventListener('scroll', handleScroll, { passive: true });
             handleScroll();
 
-            // Плавное появление секций при скролле
+            // Подключаем популярный инерционный скролл Lenis (стандарт Awwwards)
+            function initLenis() {
+                if (typeof window.Lenis === 'undefined') return;
+                try {
+                    lenis = new window.Lenis({
+                        duration: 1.25,
+                        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                        smoothWheel: true,
+                        wheelMultiplier: 0.95,
+                        touchMultiplier: 1.5
+                    });
+
+                    function rafLenis(time) {
+                        lenis.raf(time);
+                        requestAnimationFrame(rafLenis);
+                    }
+                    requestAnimationFrame(rafLenis);
+                } catch (e) {
+                    lenis = null;
+                }
+            }
+
+            window.addEventListener('load', initLenis);
+
+            // Резервный плавный Expo-out скролл (если Lenis ещё не загрузился)
+            let scrollRafId = null;
+            function fallbackSmoothScrollTo(targetEl, duration) {
+                if (scrollRafId) cancelAnimationFrame(scrollRafId);
+                const startY = window.scrollY || window.pageYOffset || 0;
+                const targetY = targetEl.getBoundingClientRect().top + startY;
+                const diff = targetY - startY;
+                let startTime = null;
+
+                // Экспоненциальное замедление (как в iOS и топовых студийных сайтах)
+                function easeOutExpo(t) {
+                    return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+                }
+
+                function step(now) {
+                    if (!startTime) startTime = now;
+                    const progress = Math.min(1, (now - startTime) / duration);
+                    window.scrollTo(0, startY + diff * easeOutExpo(progress));
+                    if (progress < 1) {
+                        scrollRafId = requestAnimationFrame(step);
+                    } else {
+                        scrollRafId = null;
+                    }
+                }
+
+                scrollRafId = requestAnimationFrame(step);
+            }
+
+            document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+                anchor.addEventListener('click', (e) => {
+                    const href = anchor.getAttribute('href');
+                    if (!href || href === '#') return;
+                    const target = document.querySelector(href);
+                    if (target) {
+                        e.preventDefault();
+                        if (lenis) {
+                            lenis.scrollTo(target, {
+                                duration: 1.35,
+                                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+                            });
+                        } else {
+                            fallbackSmoothScrollTo(target, 1250);
+                        }
+                    }
+                });
+            });
+
+            // Плавное каскадное появление секций и карточек при скролле
             const revealEls = document.querySelectorAll('.reveal');
+            const staggerEls = document.querySelectorAll('.stagger-item');
+
             if ('IntersectionObserver' in window) {
                 const io = new IntersectionObserver((entries) => {
                     entries.forEach((entry) => {
@@ -764,10 +895,24 @@
                             io.unobserve(entry.target);
                         }
                     });
-                }, { threshold: 0.12 });
+                }, { threshold: 0.1 });
                 revealEls.forEach((el) => io.observe(el));
+
+                const staggerIo = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            const siblings = Array.from(entry.target.parentElement.children);
+                            const idx = Math.max(0, siblings.indexOf(entry.target));
+                            entry.target.style.transitionDelay = `${idx * 95}ms`;
+                            entry.target.classList.add('visible');
+                            staggerIo.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.08 });
+                staggerEls.forEach((el) => staggerIo.observe(el));
             } else {
                 revealEls.forEach((el) => el.classList.add('visible'));
+                staggerEls.forEach((el) => el.classList.add('visible'));
             }
 
             // Копирование @Dan_Puhov
